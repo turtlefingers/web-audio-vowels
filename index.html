@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Web Audio API 모음 포먼트 합성기 - 라이트 모드 미니멀 흑백">
+  <title>Vowel Synthesizer</title>
+
+  <!-- 소셜 공유(Open Graph) 공식 썸네일 등록 -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Vowel Synthesizer">
+  <meta property="og:description" content="Web Audio API 모음 포먼트 합성기 - 라이트 모드 미니멀 흑백">
+  <meta property="og:image" content="thumbnail.png">
+
+  <!-- Twitter 카드 썸네일 등록 -->
+  <meta property="twitter:card" content="summary_large_image">
+  <meta property="twitter:title" content="Vowel Synthesizer">
+  <meta property="twitter:description" content="Web Audio API 모음 포먼트 합성기 - 라이트 모드 미니멀 흑백">
+  <meta property="twitter:image" content="thumbnail.png">
+
+  <!-- 파비콘 및 단축 아이콘으로 썸네일 등록 -->
+  <link rel="icon" href="thumbnail.png" type="image/png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div class="synthesizer-app">
+    <header class="app-header">
+      <h1>VOWEL SYNTHESIZER</h1>
+      <p>Web Audio peaking 필터를 이용한 포먼트 합성</p>
+    </header>
+
+    <!-- 스펙트럼 비주얼라이저 -->
+    <div class="visualizer-container">
+      <canvas id="visualizerCanvas"></canvas>
+    </div>
+
+    <!-- 오디오 활성화 버튼 및 모드 스위치 -->
+    <div class="power-container">
+      <button id="powerBtn" class="btn btn-stopped">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <polygon points="5 3 19 12 5 21 5 3" class="play-icon"/>
+          <rect x="6" y="4" width="4" height="16" class="stop-icon" style="display:none;"/>
+          <rect x="14" y="4" width="4" height="16" class="stop-icon" style="display:none;"/>
+        </svg>
+        <span id="powerBtnText">합성 시작</span>
+      </button>
+
+      <div class="mode-switch-area">
+        <span class="mode-label" id="labelHold">Hold</span>
+        <label class="switch">
+          <input type="checkbox" id="modeToggle" checked>
+          <span class="slider round"></span>
+        </label>
+        <span class="mode-label active" id="labelToggle">Toggle</span>
+      </div>
+    </div>
+
+    <!-- 모음 프리셋 선택기 -->
+    <div class="presets-section">
+      <div class="section-title">모음 프리셋</div>
+      <div class="preset-buttons">
+        <button class="preset-btn active" data-vowel="ah">아 [ ɑ ]</button>
+        <button class="preset-btn" data-vowel="eh">에 [ e ]</button>
+        <button class="preset-btn" data-vowel="ih">이 [ i ]</button>
+        <button class="preset-btn" data-vowel="oh">오 [ o ]</button>
+        <button class="preset-btn" data-vowel="uh">우 [ u ]</button>
+      </div>
+    </div>
+
+    <!-- 포먼트 제어 영역 (탭 시스템) -->
+    <div class="control-tabs-container">
+      <div class="tabs-nav">
+        <button class="tab-btn active" data-tab="dual-sliders">슬라이더 제어</button>
+        <button class="tab-btn" data-tab="xy-pad">XY 패드 제어</button>
+      </div>
+
+      <div class="tab-content active" id="dual-sliders">
+        <div class="sliders-section">
+          <!-- F1 Slider -->
+          <div class="control-group">
+            <div class="control-label">
+              <span>제1 포먼트 (F1 Frequency)</span>
+              <span class="value-display" id="f1FreqVal">850 Hz</span>
+            </div>
+            <input type="range" id="f1FreqSlider" min="200" max="1200" step="5" value="850" class="mono-slider">
+          </div>
+
+          <!-- F2 Slider -->
+          <div class="control-group">
+            <div class="control-label">
+              <span>제2 포먼트 (F2 Frequency)</span>
+              <span class="value-display" id="f2FreqVal">1200 Hz</span>
+            </div>
+            <input type="range" id="f2FreqSlider" min="500" max="3000" step="5" value="1200" class="mono-slider">
+          </div>
+        </div>
+
+        <!-- 모음별 포먼트 주파수 안내 표 -->
+        <div class="presets-table-container">
+          <table class="presets-table">
+            <thead>
+              <tr>
+                <th>모음</th>
+                <th>제1 포먼트 (F1)</th>
+                <th>제2 포먼트 (F2)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>아 [ ɑ ]</td>
+                <td>850 Hz</td>
+                <td>1200 Hz</td>
+              </tr>
+              <tr>
+                <td>에 [ e ]</td>
+                <td>570 Hz</td>
+                <td>1970 Hz</td>
+              </tr>
+              <tr>
+                <td>이 [ i ]</td>
+                <td>300 Hz</td>
+                <td>2300 Hz</td>
+              </tr>
+              <tr>
+                <td>오 [ o ]</td>
+                <td>570 Hz</td>
+                <td>840 Hz</td>
+              </tr>
+              <tr>
+                <td>우 [ u ]</td>
+                <td>300 Hz</td>
+                <td>870 Hz</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="tab-content" id="xy-pad">
+        <div class="xy-pad-container">
+          <div class="xy-pad" id="xyPad">
+            <div class="xy-pointer" id="xyPointer"></div>
+            
+            <!-- 모음 프리셋 기준 포인트 마커 (X: F2 500~3000Hz, Y: F1 200~1200Hz - 상하반전) -->
+            <div class="xy-preset-marker" style="left: 28%; top: 65%;" data-vowel="ah">아</div>
+            <div class="xy-preset-marker" style="left: 58.8%; top: 37%;" data-vowel="eh">에</div>
+            <div class="xy-preset-marker" style="left: 72%; top: 10%;" data-vowel="ih">이</div>
+            <div class="xy-preset-marker" style="left: 13.6%; top: 37%;" data-vowel="oh">오</div>
+            <div class="xy-preset-marker" style="left: 14.8%; top: 10%;" data-vowel="uh">우</div>
+
+            <div class="xy-grid-label xy-label-x">F2 (500-3000Hz) →</div>
+            <div class="xy-grid-label xy-label-y">↓ F1 (200-1200Hz)</div>
+          </div>
+          <div class="xy-values-display">
+            <span>F1: <strong id="xyF1Val">850 Hz</strong></span>
+            <span>F2: <strong id="xyF2Val">1200 Hz</strong></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <footer class="app-footer">
+      <p>&copy; Web Audio Formant Synthesizer</p>
+    </footer>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
